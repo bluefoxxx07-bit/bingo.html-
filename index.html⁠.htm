@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมสุ่มใบบิงโก 5x5 (75 เลข)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* สไตล์ตารางบิงโก */
+        .bingo-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        /* หัวคอลัมน์ B I N G O */
+        th {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            padding: 10px 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        th:nth-child(1) { background-color: #ff4d4d; border-radius: 10px 0 0 0; }
+        th:nth-child(2) { background-color: #ff944d; }
+        th:nth-child(3) { background-color: #ffd11a; }
+        th:nth-child(4) { background-color: #4dff4d; }
+        th:nth-child(5) { background-color: #4da6ff; border-radius: 0 10px 0 0; }
+
+        /* ช่องตัวเลข */
+        td {
+            width: 20%;
+            height: 70px;
+            border: 2px solid #ddd;
+            font-size: 22px;
+            font-weight: bold;
+            color: #444;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            background-color: #fafafa;
+        }
+
+        td:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* ช่องที่ถูกคลิก (Marked) */
+        td.marked {
+            background-color: #8e44ad !important;
+            color: #fff !important;
+            transform: scale(0.95);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* ช่อง FREE */
+        td.free-space {
+            background-color: #e74c3c;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        /* ปุ่มกด */
+        .btn-container {
+            margin-top: 25px;
+        }
+
+        .btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>BINGO 75</h1>
+
+    <div class="bingo-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>B</th>
+                    <th>I</th>
+                    <th>N</th>
+                    <th>G</th>
+                    <th>O</th>
+                </tr>
+            </thead>
+            <tbody id="bingo-body">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" onclick="generateBingoCard()">สร้างใบบิงโกใหม่</button>
+    </div>
+
+    <script>
+        // ฟังก์ชันสำหรับสุ่มเลขแบบไม่ซ้ำในขอบเขตที่กำหนด
+        function getRandomNumbers(min, max, count) {
+            let numbers = [];
+            for (let i = min; i <= max; i++) {
+                numbers.push(i);
+            }
+            
+            // สลับตำแหน่งอาร์เรย์ (Shuffle)
+            for (let i = numbers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+            }
+            
+            return numbers.slice(0, count);
+        }
+
+        function generateBingoCard() {
+            const tbody = document.getElementById('bingo-body');
+            tbody.innerHTML = ''; // เคลียร์ตารางเก่าออกก่อน
+
+            // สุ่มเลขของแต่ละคอลัมน์ตามกฎกติกา 75 เลข
+            const bNums = getRandomNumbers(1, 15, 5);
+            const iNums = getRandomNumbers(16, 30, 5);
+            const nNums = getRandomNumbers(31, 45, 4); // เอาแค่ 4 ตัวเพราะตรงกลางเป็น FREE
+            const gNums = getRandomNumbers(46, 60, 5);
+            const oNums = getRandomNumbers(61, 75, 5);
+
+            // แทรกคำว่า "FREE" ไว้ที่ตำแหน่งตรงกลางของแถว N (ดัชนีที่ 2)
+            nNums.splice(2, 0, "FREE");
+
+            // สร้างแถว 5 แถว (ตาราง 5x5)
+            for (let r = 0; r < 5; r++) {
+                const row = document.createElement('tr');
+
+                // ดึงเลขจากแต่ละคอลัมน์มาใส่ในแถวที่ r
+                const rowNumbers = [bNums[r], iNums[r], nNums[r], gNums[r], oNums[r]];
+
+                rowNumbers.forEach((num, colIndex) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = num;
+
+                    // ตรวจสอบว่าเป็นช่องตรงกลาง (FREE) หรือไม่
+                    if (r === 2 && colIndex === 2) {
+                        cell.classList.add('free-space', 'marked'); // ติ๊ก FREE ให้ตั้งแต่เริ่มเกม
+                    } else {
+                        // ถ้าไม่ใช่ช่อง FREE ให้คลิกเพื่อเปิด/ปิดไฮไลท์ได้
+                        cell.addEventListener('click', function() {
+                            this.classList.toggle('marked');
+                        });
+                    }
+
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            }
+        }
+
+        // เรียกใช้งานครั้งแรกเมื่อโหลดหน้าเว็บ
+        window.onload = generateBingoCard;
+    </script>
+
+</body>
+</html>
